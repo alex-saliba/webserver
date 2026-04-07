@@ -1,0 +1,23 @@
+{
+  "info": {
+    "name": "WebServ Tests",
+    "description": "Tests complets WebServ"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8080"}
+  ],
+  "item": [
+    {
+      "name": "GET Tests",
+      "item": [
+        {
+          "name": "GET Root",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/"
+          }
+        }
+      ]
+    }
+  ]
+}

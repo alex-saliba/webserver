@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGI WebServ - Guide Étape par Étape</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #e74c3c;
+            margin-top: 25px;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+            position: relative;
+        }
+        .step-number {
+            background: #3498db;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: -22px;
+            top: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .file-header {
+            background: #34495e;
+            color: #ecf0f1;
+            padding: 8px 15px;
+            margin: -15px -15px 15px -15px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .highlight {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .flow-diagram {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .flow-step {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .arrow {
+            font-size: 24px;
+            color: #e74c3c;
+            margin: 0 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card h4 {
+            color: #2980b9;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        .env-var {
+            background: #e8f5e8;
+            border: 1px solid #c3e6cb;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 5px 0;
+            display: inline-block;
+        }
+        .tab-container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .tab-header {
+            background: #3498db;
+            color: white;
+            padding: 12px 20px;
+            font-weight: bold;
+        }
+        .tab-content {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .debug-box {
+            background: #fff9e6;
+            border: 2px solid #f39c12;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .debug-box h4 {
+            color: #e67e22;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 CGI WebServ - Guide Étape par Étape</h1>
+        
+        <div class="highlight">
+            <strong>🎯 Objectif :</strong> Comprendre et implémenter CGI (Common Gateway Interface) dans WebServ pour exécuter des scripts PHP, Python, etc.
+        </div>
+
+        <h2>📚 1. Qu'est-ce que CGI ?</h2>
+        
+        <div class="step">
+            <div class="step-number">🔍</div>
+            <h3>Concept de base</h3>
+            <p><strong>CGI</strong> est un protocole qui permet à un serveur web d'exécuter des programmes externes et de renvoyer leur sortie au client.</p>
+            
+            <div class="flow-diagram">
+                <div class="flow-step">Client</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">WebServ</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Script CGI</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Réponse</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Client</div>
+            </div>
+        </div>
+
+        <h2>🏗️ 2. Implémentation dans WebServ</h2>
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>Détection des requêtes CGI</h3>
+            <p>WebServ doit identifier quand une requête concerne un script CGI.</p>
+            
+            <div class="code-block">
+                <div class="file-header">🔍 Logique de détection</div>
+bool isCgiRequest(const Client& client, const Server& server) {
+    // 1. Récupérer le chemin de la requête
+    std::string request_path = client.getRequestPath();
+    
+    // 2. Trouver la location correspondante
+    const Location* location = server.matchLocation(request_path);
+    
+    // 3. Extraire l'extension du fichier
+    std::string extension = getFileExtension(request_path);
+    
+    // 4. Vérifier si l'extension est supportée pour CGI
+    return location && location->hasCgiFor(extension);
+}</div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Préparation de l'environnement CGI</h3>
+            <p>Définir les variables d'environnement selon le standard CGI 1.1.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h4>Variables obligatoires</h4>
+                    <div class="env-var">REQUEST_METHOD</div>
+                    <div class="env-var">SCRIPT_NAME</div>
+                    <div class="env-var">QUERY_STRING</div>
+                    <div class="env-var">SERVER_PROTOCOL</div>
+                    <div class="env-var">GATEWAY_INTERFACE</div>
+                </div>
+                
+                <div class="card">
+                    <h4>Variables pour POST</h4>
+                    <div class="env-var">CONTENT_LENGTH</div>
+                    <div class="env-var">CONTENT_TYPE</div>
+                </div>
+                
+                <div class="card">
+                    <h4>Variables serveur</h4>
+                    <div class="env-var">SERVER_NAME</div>
+                    <div class="env-var">SERVER_PORT</div>
+                    <div class="env-var">REMOTE_ADDR</div>
+                </div>
+            </div>
+            
+            <div class="code-block">
+                <div class="file-header">⚙️ Fonction setupCgiEnvironment()</div>
+void setupCgiEnvironment(const Client& client, const Server& server) {
+    // Variables de base
+    setenv("REQUEST_METHOD", client.getMethod().c_str(), 1);
+    setenv("SCRIPT_NAME", extractScriptName(client.getRequestPath()).c_str(), 1);
+    setenv("QUERY_STRING", extractQueryString(client.getRequestPath()).c_str(), 1);
+    setenv("SERVER_PROTOCOL", client.getHttpVersion().c_str(), 1);
+    setenv("GATEWAY_INTERFACE", "CGI/1.1", 1);
+    
+    // Pour PHP-CGI spécifiquement
+    setenv("REDIRECT_STATUS", "200", 1);
+    
+    // Gestion POST
+    if (client.getMethod() == "POST") {
+        setenv("CONTENT_LENGTH", intToString(client.getBody().length()).c_str(), 1);
+        setenv("CONTENT_TYPE", client.getContentType().c_str(), 1);
+    }
+}</div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Exécution du script avec fork/exec</h3>
+            <p>Créer un processus enfant pour exécuter le script CGI.</p>
+            
+            <div class="code-block">
+                <div class="file-header">🚀 Processus d'exécution</div>
+Response handleCgiRequest(const Client& client, const Server& server) {
+    // 1. Créer les pipes pour communication
+    int pipe_in[2], pipe_out[2];
+    pipe(pipe_in);  // Parent → Enfant (stdin du script)
+    pipe(pipe_out); // Enfant → Parent (stdout du script)
+    
+    // 2. Configuration de l'environnement
+    setupCgiEnvironment(client, server);
+    
+    // 3. Fork
+    pid_t pid = fork();
+    
+    if (pid == 0) {
+        // PROCESSUS ENFANT
+        // Redirection des flux
+        dup2(pipe_in[0], STDIN_FILENO);   // stdin = pipe
+        dup2(pipe_out[1], STDOUT_FILENO); // stdout = pipe
+        
+        // Exécuter le script
+        execve(interpreter_path, args, environ);
+        exit(1); // Si execve échoue
+        
+    } else {
+        // PROCESSUS PARENT
+        // Envoyer les données POST si nécessaire
+        if (client.getMethod() == "POST") {
+            write(pipe_in[1], client.getBody().c_str(), client.getBody().length());
+        }
+        close(pipe_in[1]);
+        
+        // Lire la réponse du script
+        std::string output = readCgiOutput(pipe_out[0]);
+        
+        // Attendre la fin du processus enfant
+        waitpid(pid, &status, 0);
+        
+        return parseCgiOutput(output);
+    }
+}</div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <h3>Parsing de la sortie CGI</h3>
+            <p>Traiter la réponse du script pour créer une réponse HTTP valide.</p>
+            
+            <div class="code-block">
+                <div class="file-header">📤 Format de sortie CGI</div>
+// Format standard CGI :
+Content-Type: text/html
+Other-Header: value
+
+&lt;html&gt;
+&lt;body&gt;Contenu de la page&lt;/body&gt;
+&lt;/html&gt;</div>
+            
+            <div class="code-block">
+                <div class="file-header">🔧 Fonction parseCgiOutput()</div>
+Response parseCgiOutput(const std::string& cgi_output) {
+    // 1. Séparer headers et body
+    size_t separator = cgi_output.find("\r\n\r\n");
+    if (separator == std::string::npos) {
+        separator = cgi_output.find("\n\n");
+    }
+    
+    Response response(200);
+    
+    if (separator != std::string::npos) {
+        // Il y a des headers CGI
+        std::string cgi_headers = cgi_output.substr(0, separator);
+        std::string cgi_body = cgi_output.substr(separator + 4);
+        
+        // Parser les headers
+        parseCgiHeaders(cgi_headers, response);
+        response.setBody(cgi_body);
+    } else {
+        // Pas de headers, tout est du body
+        response.setBody(cgi_output, "text/html");
+    }
+    
+    response.addDefaultHeaders();
+    return response;
+}</div>
+        </div>
+
+        <h2>⚙️ 3. Configuration</h2>
+
+        <div class="step">
+            <div class="step-number">📝</div>
+            <h3>Configuration dans test.conf</h3>
+            
+            <div class="code-block">
+                <div class="file-header">📄 test.conf</div>
+server {
+    listen 8080;
+    server_name localhost;
+    
+    location /cgi-bin/ {
+        methods GET POST;
+        root ./www;
+        cgi_pass .py /usr/bin/python3 .php /usr/bin/php-cgi;
+    }
+}</div>
+            
+            <div class="highlight">
+                <strong>🔧 Syntaxe cgi_pass :</strong>
+                <ul>
+                    <li><code>.py /usr/bin/python3</code> - Scripts Python</li>
+                    <li><code>.php /usr/bin/php-cgi</code> - Scripts PHP</li>
+                    <li>Peut supporter plusieurs extensions</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>🧪 4. Processus de test</h2>
+
+        <div class="step">
+            <div class="step-number">🎯</div>
+            <h3>Scripts de test essentiels</h3>
+            
+            <div class="tab-container">
+                <div class="tab-header">🐘 Script PHP simple (hello.php)</div>
+                <div class="tab-content">
+                    <div class="code-block">
+#!/usr/bin/php-cgi
+&lt;?php
+header("Content-Type: text/html");
+echo "&lt;h1&gt;PHP CGI fonctionne !&lt;/h1&gt;";
+echo "&lt;p&gt;Méthode: " . $_SERVER['REQUEST_METHOD'] . "&lt;/p&gt;";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    echo "&lt;pre&gt;" . file_get_contents('php://input') . "&lt;/pre&gt;";
+}
+?&gt;</div>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tab-header">🐍 Script Python simple (hello.py)</div>
+                <div class="tab-content">
+                    <div class="code-block">
+#!/usr/bin/python3
+import os
+import sys
+
+print("Content-Type: text/html\n")
+print("&lt;h1&gt;Python CGI fonctionne !&lt;/h1&gt;")
+print(f"&lt;p&gt;Méthode: {os.environ.get('REQUEST_METHOD')}&lt;/p&gt;")
+
+if os.environ.get('REQUEST_METHOD') == 'POST':
+    content_length = int(os.environ.get('CONTENT_LENGTH', 0))
+    if content_length &gt; 0:
+        post_data = sys.stdin.read(content_length)
+        print(f"&lt;pre&gt;{post_data}&lt;/pre&gt;")</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🐛 5. Débogage et erreurs courantes</h2>
+
+        <div class="grid">
+            <div class="error">
+                <h4>❌ Erreur 500 Internal Server Error</h4>
+                <ul>
+                    <li>Chemin de l'interpréteur incorrect</li>
+                    <li>Permissions manquantes sur le script</li>
+                    <li>Variables d'environnement manquantes</li>
+                    <li>Script avec erreurs de syntaxe</li>
+                </ul>
+                <strong>Solution :</strong> Vérifiez les logs et testez le script directement.
+            </div>
+            
+            <div class="error">
+                <h4>❌ Erreur 404 Not Found</h4>
+                <ul>
+                    <li>Extension non configurée dans cgi_pass</li>
+                    <li>Fichier script inexistant</li>
+                    <li>Chemin incorrect dans la configuration</li>
+                </ul>
+                <strong>Solution :</strong> Vérifiez la configuration et l'existence du fichier.
+            </div>
+            
+            <div class="error">
+                <h4>❌ Script se lance mais pas de sortie</h4>
+                <ul>
+                    <li>Headers CGI manquants</li>
+                    <li>Problème de redirection des flux</li>
+                    <li>Script attend une entrée</li>
+                </ul>
+                <strong>Solution :</strong> Ajoutez des headers et vérifiez les pipes.
+            </div>
+        </div>
+
+        <div class="debug-box">
+            <h4>🔍 Techniques de débogage</h4>
+            <div class="code-block">
+# 1. Tester le script directement
+cd www/cgi-bin
+./hello.php
+
+# 2. Vérifier les permissions
+ls -la hello.php
+
+# 3. Tester l'interpréteur
+/usr/bin/php-cgi -v
+
+# 4. Voir les variables d'environnement
+curl http://localhost:8080/cgi-bin/debug.py
+
+# 5. Test avec headers détaillés
+curl -v http://localhost:8080/cgi-bin/hello.php</div>
+        </div>
+
+        <h2>✅ 6. Checklist de validation</h2>
+
+        <div class="success">
+            <h4>🎯 Critères de réussite CGI</h4>
+            <ul>
+                <li>✅ <strong>Détection CGI :</strong> Extensions .php et .py reconnues</li>
+                <li>✅ <strong>Variables d'environnement :</strong> REQUEST_METHOD, SCRIPT_NAME, etc.</li>
+                <li>✅ <strong>Exécution :</strong> fork/exec fonctionne correctement</li>
+                <li>✅ <strong>Communication :</strong> Pipes pour stdin/stdout</li>
+                <li>✅ <strong>POST :</strong> Données transmises via stdin</li>
+                <li>✅ <strong>Headers :</strong> Parsing correct de la sortie CGI</li>
+                <li>✅ <strong>Erreurs :</strong> Gestion des scripts inexistants</li>
+                <li>✅ <strong>Sécurité :</strong> Validation des chemins</li>
+            </ul>
+        </div>
+
+        <div class="highlight">
+            <h4>🚀 Tests finaux recommandés</h4>
+            <div class="code-block">
+# Test GET simple
+curl http://localhost:8080/cgi-bin/hello.php
+
+# Test POST avec données
+curl -X POST -d "name=test" http://localhost:8080/cgi-bin/hello.php
+
+# Test avec query string
+curl "http://localhost:8080/cgi-bin/hello.py?param=value"
+
+# Test de stress
+curl http://localhost:8080/cgi-bin/stress.py?iterations=5</div>
+        </div>
+
+        <div class="flow-diagram">
+            <h3>🔄 Flux complet CGI dans WebServ</h3>
+            <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                <p><strong>1.</strong> Client envoie requête → <code>/cgi-bin/hello.php</code></p>
+                <p><strong>2.</strong> WebServ détecte extension CGI → <code>.php</code></p>
+                <p><strong>3.</strong> Configuration des variables d'environnement</p>
+                <p><strong>4.</strong> Fork + execve → <code>/usr/bin/php-cgi</code></p>
+                <p><strong>5.</strong> Transmission données POST via pipe</p>
+                <p><strong>6.</strong> Script s'exécute et produit sortie</p>
+                <p><strong>7.</strong> WebServ lit sortie via pipe</p>
+                <p><strong>8.</strong> Parsing headers/body CGI</p>
+                <p><strong>9.</strong> Création réponse HTTP</p>
+                <p><strong>10.</strong> Envoi au client</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

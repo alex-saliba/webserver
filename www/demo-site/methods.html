@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methods & Uploads - Webserv Test Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .test-container {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .response-box {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            min-height: 150px;
+            padding: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .response-iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background-color: #2563eb;
+            color: white;
+            font-weight: 500;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-delete {
+            background-color: #dc2626;
+        }
+        .btn-delete:hover {
+            background-color: #b91c1c;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="mb-8">
+            <a href="index.html" class="text-blue-600 hover:underline">&larr; Back to Home</a>
+            <h1 class="text-3xl font-bold text-gray-900 mt-2">Methods & Uploads Tester</h1>
+            <p class="text-gray-600">Test GET, POST, DELETE, and file upload functionality.</p>
+        </header>
+
+        <div class="test-container">
+            <h2 class="text-2xl font-semibold mb-4">GET Method Test</h2>
+            <div class="mb-4">
+                <label for="get-url" class="block mb-1 font-medium">Resource URL:</label>
+                <input type="text" id="get-url" class="input-field" value="index.html">
+            </div>
+            <button id="get-btn" class="btn">Run GET Test</button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <h3 class="font-semibold mb-2">Rendered Response</h3>
+                    <iframe id="get-iframe" class="response-iframe"></iframe>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Raw Response</h3>
+                    <pre id="get-raw" class="response-box"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-container">
+            <h2 class="text-2xl font-semibold mb-4">POST Method Test</h2>
+            <form id="post-form">
+                <div class="mb-4">
+                    <label for="post-url" class="block mb-1 font-medium">Target URL (e.g., a CGI script):</label>
+                    <input type="text" id="post-url" name="url" class="input-field" value="/cgi-bin/post_echo.py">
+                </div>
+                <div class="mb-4">
+                    <label for="post-data" class="block mb-1 font-medium">Data to send:</label>
+                    <textarea id="post-data" name="data" class="input-field" rows="3">Hello from the POST test!</textarea>
+                </div>
+                <button type="submit" class="btn">Run POST Test</button>
+            </form>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <h3 class="font-semibold mb-2">Rendered Response</h3>
+                    <iframe id="post-iframe" class="response-iframe"></iframe>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Raw Response</h3>
+                    <pre id="post-raw" class="response-box"></pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-container">
+            <h2 class="text-2xl font-semibold mb-4">DELETE Method Test</h2>
+            <div class="flex justify-between items-center mb-2">
+                <label for="delete-select" class="block font-medium">Select files to delete from /uploads/:</label>
+                <button id="refresh-files-btn" class="btn text-sm py-1 px-3">Refresh List</button>
+            </div>
+            <div class="mb-4">
+                <select id="delete-select" class="input-field" multiple size="8"></select>
+            </div>
+            <button id="delete-btn" class="btn btn-delete">Delete Selected Files</button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <h3 class="font-semibold mb-2">Rendered Response</h3>
+                    <iframe id="delete-iframe" class="response-iframe"></iframe>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Raw Response</h3>
+                    <pre id="delete-raw" class="response-box"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-container">
+            <h2 class="text-2xl font-semibold mb-4">File Upload & Body Limit Test</h2>
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label for="upload-url" class="block mb-1 font-medium">Upload URL:</label>
+                    <input type="text" id="upload-url" name="url" class="input-field" value="/uploads/">
+                </div>
+                <div class="mb-4">
+                    <label for="upload-file" class="block mb-1 font-medium">Select file to upload:</label>
+                    <input type="file" id="upload-file" name="file" class="input-field">
+                </div>
+                <button type="submit" class="btn">Run Upload Test</button>
+            </form>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <h3 class="font-semibold mb-2">Rendered Response</h3>
+                    <iframe id="upload-iframe" class="response-iframe"></iframe>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">Raw Response</h3>
+                    <pre id="upload-raw" class="response-box"></pre>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Helper function to display response
+        async function displayResponse(response, iframeEl, rawEl) {
+            const status = `HTTP/1.1 ${response.status} ${response.statusText}\n`;
+            let headers = '';
+            response.headers.forEach((value, key) => {
+                headers += `${key}: ${value}\n`;
+            });
+            const body = await response.text();
+            
+            rawEl.textContent = `${status}${headers}\n${body}`;
+
+            // Display body in iframe. Use srcdoc for security and correctness.
+            iframeEl.srcdoc = body;
+        }
+
+        // Helper function to format response text for appending
+        function formatResponseText(response, body, resource) {
+            const status = `--- Deleting ${resource} ---\nHTTP/1.1 ${response.status} ${response.statusText}\n`;
+            let headers = '';
+            response.headers.forEach((value, key) => {
+                headers += `${key}: ${value}\n`;
+            });
+            return `${status}${headers}\n${body}\n\n`;
+        }
+
+        // GET Test
+        document.getElementById('get-btn').addEventListener('click', async () => {
+            const url = document.getElementById('get-url').value;
+            const iframe = document.getElementById('get-iframe');
+            const raw = document.getElementById('get-raw');
+            raw.textContent = 'Loading...';
+            try {
+                const response = await fetch(url);
+                displayResponse(response, iframe, raw);
+            } catch (e) {
+                raw.textContent = `Error: ${e.message}\n\nIs your server running?`;
+            }
+        });
+
+        // POST Test
+        document.getElementById('post-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('post-url').value;
+            const data = document.getElementById('post-data').value;
+            const iframe = document.getElementById('post-iframe');
+            const raw = document.getElementById('post-raw');
+            raw.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: data
+                });
+                displayResponse(response, iframe, raw);
+            } catch (e) {
+                raw.textContent = `Error: ${e.message}`;
+            }
+        });
+
+        // --- DELETE Test Logic ---
+        const deleteSelect = document.getElementById('delete-select');
+        const deleteRaw = document.getElementById('delete-raw');
+        const deleteIframe = document.getElementById('delete-iframe');
+
+        // Function to fetch and display files from the /uploads/ directory
+        async function populateDeleteFiles() {
+            deleteSelect.innerHTML = '<option disabled>Loading files...</option>';
+            try {
+                // Assumes the server provides a directory listing for /uploads/
+                const response = await fetch('/uploads/');
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch file list: ${response.statusText}`);
+                }
+                const html = await response.text();
+                
+                // Simple parser to find links in the directory listing HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const links = Array.from(doc.querySelectorAll('a'));
+                
+                deleteSelect.innerHTML = ''; // Clear loading message
+                
+                let filesFound = 0;
+                links.forEach(link => {
+                    const filename = link.getAttribute('href');
+                    // Filter out parent directory links or other irrelevant links
+                    if (filename && filename !== '../' && filename !== './') {
+                        const option = document.createElement('option');
+                        option.value = filename;
+                        option.textContent = filename;
+                        deleteSelect.appendChild(option);
+                        filesFound++;
+                    }
+                });
+
+                if (filesFound === 0) {
+                     deleteSelect.innerHTML = '<option disabled>No files found in /uploads/</option>';
+                }
+
+            } catch (e) {
+                deleteSelect.innerHTML = `<option disabled>Error loading files.</option>`;
+                deleteRaw.textContent = `Error: ${e.message}\n\nIs directory listing enabled for /uploads/ on your server?`;
+            }
+        }
+
+        // DELETE button event listener
+        document.getElementById('delete-btn').addEventListener('click', async () => {
+            const selectedOptions = Array.from(deleteSelect.selectedOptions);
+            
+            if (selectedOptions.length === 0) {
+                deleteRaw.textContent = 'No files selected to delete.';
+                deleteIframe.srcdoc = '';
+                return;
+            }
+
+            deleteRaw.textContent = 'Starting deletion...';
+            deleteIframe.srcdoc = '';
+            let fullRawResponse = '';
+
+            for (const option of selectedOptions) {
+                const resourceUrl = `./${option.value}`;
+                try {
+                    const response = await fetch(resourceUrl, { method: 'DELETE' });
+                    // Read the body ONCE, then pass it to the functions that need it.
+                    const body = await response.text();
+                    
+                    // Update the raw response box
+                    const responseText = formatResponseText(response, body, resourceUrl);
+                    fullRawResponse += responseText;
+                    deleteRaw.textContent = fullRawResponse;
+
+                    // Update the rendered response iframe
+                    deleteIframe.srcdoc = body;
+
+                } catch (e) {
+                    fullRawResponse += `Error deleting ${resourceUrl}: ${e.message}\n\n`;
+                    deleteRaw.textContent = fullRawResponse;
+                }
+            }
+            // After all deletions, refresh the file list
+            await populateDeleteFiles();
+        });
+        
+        // Refresh button listener
+        document.getElementById('refresh-files-btn').addEventListener('click', populateDeleteFiles);
+
+        // --- End of DELETE Test Logic ---
+
+        // Upload Test
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('upload-url').value;
+            const fileInput = document.getElementById('upload-file');
+            const iframe = document.getElementById('upload-iframe');
+            const raw = document.getElementById('upload-raw');
+            raw.textContent = 'Loading...';
+
+            if (fileInput.files.length === 0) {
+                raw.textContent = 'Please select a file to upload.';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                displayResponse(response, iframe, raw);
+            } catch (e) {
+                raw.textContent = `Error: ${e.message}`;
+            } finally {
+                // After an upload attempt, refresh the file list in the delete section
+                await populateDeleteFiles();
+            }
+        });
+
+        // Initial population of the file list when the page loads
+        document.addEventListener('DOMContentLoaded', populateDeleteFiles);
+    </script>
+
+</body>
+</html>

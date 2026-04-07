@@ -1,0 +1,71 @@
+# Tests CGI pour Webserv
+# Utiliser avec l'extension REST Client dans VSCode
+# Cliquer sur "Send Request" au-dessus de chaque requête
+
+### Variables
+@baseUrl = http://localhost:8080
+
+### 1. Test CGI Hello Simple
+GET {{baseUrl}}/cgi-bin/hello.py
+
+###
+
+### 2. Test CGI avec Query Parameters
+GET {{baseUrl}}/cgi-bin/params.py?name=Alice&age=25&city=Paris
+
+###
+
+### 3. Test POST Form Data
+POST {{baseUrl}}/cgi-bin/params.py
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&email=alice@example.com&message=Hello from POST!
+
+###
+
+### 4. Test POST JSON
+POST {{baseUrl}}/cgi-bin/params.py
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "age": 25,
+  "message": "Hello from JSON POST!",
+  "timestamp": "2025-01-25T10:00:00Z"
+}
+
+###
+
+### 5. Test POST Plain Text
+POST {{baseUrl}}/cgi-bin/params.py
+Content-Type: text/plain
+
+This is a plain text message sent via POST to test CGI script handling.
+
+###
+
+### 6. Test Debug Info
+GET {{baseUrl}}/cgi-bin/debug.py
+
+###
+
+### 7. Test Error 404 - Script inexistant
+GET {{baseUrl}}/cgi-bin/inexistant.py
+
+###
+
+### 8. Test Error 405 - Method Not Allowed
+PUT {{baseUrl}}/cgi-bin/hello.py
+
+###
+
+### 9. Test GET avec caractères spéciaux
+GET {{baseUrl}}/cgi-bin/params.py?message=Hello%20World!&special=éàç
+
+###
+
+### 10. Test POST avec body vide
+POST {{baseUrl}}/cgi-bin/params.py
+Content-Type: application/x-www-form-urlencoded
+
+###
