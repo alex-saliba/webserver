@@ -1,116 +1,99 @@
-# Résumé des concepts webserv - Projet 42
+# Webserv - Project 42 Belgium
 
-## 1. QU'EST-CE QU'UN SERVEUR WEB ?
+## 1. WHAT IS A WEB SERVER?
 
-**Définition simple :** Un programme qui écoute sur un port et répond aux demandes de pages web.
+**Simple definition:** A program that listens on a port and responds to web page requests.
 
-**Exemples célèbres :** Apache, Nginx
+**Famous examples:** Apache, Nginx
 
-**Notre mission :** Recréer un mini-Apache/Nginx en C++
+**Project mission:** To recreate with a team of 2 teammates a mini-Apache/Nginx in C++.
 
-**Principe de base :**
-- Écouter sur un port (ex: 8080)
-- Recevoir des demandes HTTP ("donne-moi index.html")
-- Chercher le fichier demandé
-- Renvoyer le fichier ou une erreur (404)
+**Basic principle:**
+- Listen on a port (e.g., 8080)
+- Receive HTTP requests ("give me index.html")
+- Search for the requested file
+- Return the file or an error (404)
 
 ---
 
-## 2. LE PROTOCOLE HTTP
+## 2. THE HTTP PROTOCOL
 
-### Structure d'une requête HTTP :
-```
-GET /index.html HTTP/1.1    ← Ligne de requête (méthode, chemin, version)
-Host: localhost:8080        ← Headers (infos supplémentaires)
+### Structure of an HTTP Request:
+```http
+GET /index.html HTTP/1.1    ← Request line (method, path, version)
+Host: localhost:8080        ← Headers (additional info)
 Accept: text/html           
 User-Agent: Mozilla/5.0...
-                            ← Ligne vide (fin des headers)
-[body optionnel]            ← Corps de la requête (pour POST)
+                            ← Empty line (end of headers)
+[optional body]             ← Request body (for POST)
+
 ```
 
-### Structure d'une réponse HTTP :
-```
+###  Structure of an HTTP Response:
+```http
 HTTP/1.1 200 OK             ← Status line (version, code, message)
-Content-Type: text/html     ← Headers de réponse
+Content-Type: text/html     ← Response headers
 Content-Length: 52
 Date: Mon, 23 Jun 2025...
-                            ← Ligne vide
-<html>Hello World!</html>   ← Corps de la réponse
+                            ← Empty line
+<html>Hello World!</html>   ← Response body
 ```
 
-### Méthodes HTTP principales :
-- **GET** : "Donne-moi quelque chose" (fichiers, pages)
-- **POST** : "Voici des données, traite-les" (formulaires, uploads)
-- **DELETE** : "Supprime ça" (supprimer des fichiers)
+### Main HTTP Methods:
+- GET: "Give me something" (files, pages)
+- POST: "Here is some data, process it" (forms, uploads)
+- DELETE: "Delete this" (deleting files)
 
-### Codes de statut courants :
-- **200 OK** : Tout va bien
-- **404 Not Found** : Fichier introuvable
-- **500 Internal Server Error** : Erreur serveur
-- **301/302** : Redirection
+### Common Status Codes:
+- 200 OK: Everything is fine
+- 404 Not Found: File not found
+- 500 Internal Server Error: Server error
+- 301/302: Redirection
 
----
-
-## 3. CONCEPTS RÉSEAU ESSENTIELS
-
+## 3. ESSENTIAL NETWORKING CONCEPTS
 ### Socket
-**Analogie :** Une prise téléphonique pour internet
+**Analogy:** A telephone jack for the internet.
 
-**Server socket :**
-- Comme un standard téléphonique d'entreprise
-- Écoute sur un port (ex: 8080)
-- Attend que des clients se connectent
+- **Server socket:** Like a company switchboard. Listens on a port (e.g., 8080) and waits for clients to connect.
 
-**Client socket :**
-- Comme ton téléphone personnel
-- Se connecte au serveur
-- Échange des données (requêtes/réponses)
+- **Client socket:** Like a personal phone. Connects to the server and exchanges data (requests/responses).
 
 ### epoll
-**Problème :** Comment gérer 1000+ clients simultanément ?
+**Problem:** How to handle 1000+ simultaneous clients?
+**Solution:** epoll acts as a supervisor watching thousands of sockets.
 
-**Solution :** epoll = surveillant qui observe des milliers de sockets
+- **Performance:** Handles 10,000+ simultaneous connections efficiently.
 
-**Analogie :** Un réceptionniste d'hôtel qui surveille 50 téléphones en même temps
+- **Efficiency:** Only wakes up when there is active work to do.
 
-**Avantages :**
-- Performance : 10 000+ connexions simultanées
-- Efficacité : Seulement réveillé quand il y a du travail
-- Scalabilité : Ajouter des clients ne ralentit pas
+- Scalability: Adding clients does not slow the system down.
 
 ### Non-blocking I/O
-**Principe :** Aucune fonction ne "bloque" jamais
-- accept() retourne immédiatement même si personne ne se connecte
-- recv() retourne immédiatement même s'il n'y a pas de données
-**Résultat :** Le serveur reste toujours réactif
+**Principle:** No function ever "blocks" the main thread.
 
-### Edge-triggered vs Level-triggered
-**Level-triggered :** "Il y a des données à lire" (mode simple)
-**Edge-triggered :** "De nouvelles données viennent d'arriver" (mode performance)
+- **accept()** returns immediately even if no one connects.
 
----
+- **recv()** returns immediately even if there is no data.
+**Result:** The server always remains responsive.
 
-## 4. ARCHITECTURE DU PROJET WEBSERV
+### Edge-triggered vs. Level-triggered
+- **Level-triggered:** "There is data to read" (simple mode).
+- **Edge-triggered:** "New data has just arrived" (performance mode).
 
-### Organisation générale :
+## 4. WEBSERV PROJECT ARCHITECTURE
+### General Organization:
 ```
-main.cpp → Parse config → Lance Webserv → Boucle epoll infinie
+main.cpp → Parse config → Launch Webserv → Infinite epoll loop
 ```
 
-### Phases du projet :
-1. **Phase 1** (Fait) : Parser la config → Créer les structures de données
-2. **Phase 2** (En cours) : Réseau + Parsing HTTP → Recevoir et comprendre
-3. **Phase 3** (À faire) : Traitement → Implémenter GET/POST/DELETE + CGI
-4. **Phase 4** (À faire) : Réponses → Générer et envoyer les réponses HTTP
+### Main Classes:
+### ConfigParser: Transforms the .conf text file into C++ objects.
 
-### Classes principales :
-
-**ConfigParser** : Transforme le fichier texte en objets C++
-```nginx
-server {                    → Objet Server
+```Nginx
+server {                    → Server Object
     listen 8080;           → _listen_ports.insert(8080)
     server_name localhost; → _server_names.push_back("localhost")
-    location / {           → Objet Location avec _path = "/"
+    location / {           → Location Object with _path = "/"
         methods GET POST;  → _methods = {"GET", "POST"}
         root /var/www;     → _root = "/var/www"
         index index.html;  → _index_files = {"index.html"}
@@ -118,231 +101,114 @@ server {                    → Objet Server
 }
 ```
 
-**Server** : Un serveur virtuel
-- Ports d'écoute
-- Noms de serveur 
-- Pages d'erreur
+### Server: A virtual server representation.
+- Listening ports
+- Server names
+- Error pages
 - Locations/routes
 
-**Location** : Les règles pour un chemin spécifique
-- Méthodes autorisées (GET, POST...)
-- Dossier racine
-- Fichiers index
-- Configuration CGI
-- Uploads
+### Location: Rules for a specific path.
+- Allowed methods (GET, POST...)
+- Root folder
+- Index files
+- CGI configuration
+- Upload logic
 
-**Webserv** : Le moteur réseau
-- Gestion des sockets
-- Configuration epoll
-- Boucle d'événements
+### Webserv: The core network engine.
+- Socket management
+- epoll configuration
+- Event loop execution
 
-**Client** : Représente une connexion
-- Buffer de lecture
-- Parsing des requêtes HTTP
-- État de la connexion
+### Client: Represents an active connection.
+- Read buffer
+- HTTP request parsing
+- Connection state management
 
----
+## 5. COMPLETE REQUEST FLOW
+1. Browser requests: ```http://localhost:8080/index.html```
+2. TCP connection → ```accept()``` creates a ```client_fd```.
+3. ```epoll``` detects data available to read on ```client_fd```.
 
-## 5. FLOW COMPLET D'UNE REQUÊTE
+4. ```recv()``` reads the raw HTTP request string.
 
-### Étapes détaillées :
-```
-1. Navigateur tape : http://localhost:8080/index.html
-2. Connexion TCP → accept() crée un client_fd
-3. epoll détecte : "Il y a des données à lire sur client_fd"
-4. recv() lit : "GET /index.html HTTP/1.1\r\nHost: localhost..."
-5. Parsing HTTP :
-   - méthode = "GET"
-   - path = "/index.html"  
-   - headers = {"Host": "localhost:8080", ...}
-6. Matching configuration :
-   - Trouve le bon Server (port 8080)
-   - Trouve la bonne Location (path="/")
-7. Traitement de la requête :
-   - Vérifier que GET est autorisé
-   - Construire le chemin : /var/www + /index.html
-   - Lire le fichier /var/www/index.html
-8. Génération de la réponse :
-   - "HTTP/1.1 200 OK\r\n"
-   - "Content-Type: text/html\r\n"
-   - "Content-Length: 1234\r\n\r\n"
-   - [contenu du fichier]
-9. send() renvoie la réponse au client
-10. Client reçoit et affiche la page
-```
+5. **HTTP Parsing:** Extracts method (```GET```), path (```/index.html```), and headers.
 
----
+6. **Configuration matching:** Finds the correct Server (port 8080) and Location (path="/") based on the parsed data.
 
-## 6. CE QUI EST FAIT VS À FAIRE
+7. **Request processing:** Verifies permissions, builds the absolute path (/var/www/index.html), and reads the file.
 
-### ✅ FAIT (par tes coéquipiers) :
+8. **Response generation:** Assembles the status line, headers, and body content.
 
-**Parser de configuration :**
-- Lit les fichiers .conf (comme nginx)
-- Valide la syntaxe (ports, chemins, méthodes)
-- Gère les tailles (10m, 1g)
-- Messages d'erreur avec numéros de ligne
+9. ```send()``` transmits the generated HTTP response back to the client.
 
-**Serveur réseau :**
-- Création de sockets pour chaque port
-- Configuration epoll (edge-triggered)
-- Gestion des connexions multiples
-- Mode non-bloquant
+10. The client's browser receives and displays the page.
 
-**Parsing HTTP :**
-- Analyse des requêtes (méthode, path, headers)
-- Support Content-Length et Transfer-Encoding chunked
-- Validation des headers obligatoires
-- Gestion des requêtes partielles
+## 6. FEATURES IMPLEMENTED
+### Configuration Parser:
+- Reads ```.conf``` files (Nginx syntax).
+- Validates syntax (ports, paths, methods).
+- Handles size directives (e.g., 10m, 1g).
+- Outputs clear error messages with line numbers.
 
-**Architecture :**
-- Classes bien organisées et séparées
-- Gestion d'erreurs robuste
-- Code extensible
+### Network Server:
+- Socket creation and binding for each configured port.
+- epoll configuration using edge-triggered mode.
+- Non-blocking I/O for multiple connection management.
 
-### ❌ À FAIRE :
+### HTTP Parsing:
+- Request line and header analysis.
+- Support for Content-Length and Transfer-Encoding: chunked.
+- Mandatory headers validation.
+- Handling of partial and fragmented requests.
 
-**Méthodes HTTP :**
-- GET : Servir des fichiers statiques
-- POST : Gérer les uploads, formulaires
-- DELETE : Supprimer des fichiers
+### Architecture:
+- Well-organized and strictly separated classes.
+- Robust error and exception handling.
 
-**Génération de réponses :**
-- Construire les réponses HTTP correctes
-- Headers appropriés (Content-Type, Date...)
-- Gestion des codes d'erreur
+## 7. IMPORTANT TECHNICAL DETAILS
+### Edge-triggered ```epoll```:
+- Offers better performance than level-triggered.
+- Requires reading ALL available data on every event trigger (utilizing ```while(true)``` loops for ```accept()``` and ```recv()```).
 
-**CGI :**
-- Exécuter des scripts PHP/Python
-- Variables d'environnement
-- Communication avec les processus
+### State Management:
+- Each client maintains its own isolated buffer.
+- Accounts for requests arriving in unpredictable chunks.
+- Utilizes state-checking functions (e.g., ```isHttpRequestComplete()```) before processing.
 
-**Fonctionnalités avancées :**
-- Pages d'erreur personnalisées
-- Autoindex (listing de dossiers)
-- Redirections
-- Timeouts
+### Robust Validation:
+- Ports restricted between 1-65535.
+- URI paths strictly enforced to start with ```/```.
+- Malformed HTTP header rejection.
 
----
+### Smart Matching Logic:
+- Routing favors the most specific match. For example, a request to ```/images/cat.jpg``` will match ```location /images/``` over ```location /```.
 
-## 7. POINTS TECHNIQUES IMPORTANTS
+### Performance Optimizations:
+- A single thread efficiently manages thousands of concurrent clients.
+- Prevents dynamic memory allocation inside the main event loop.
+- Client buffers are reused to minimize overhead.
 
-### Edge-triggered epoll :
-- Plus performant que level-triggered
-- DOIT lire TOUTES les données disponibles à chaque événement
-- D'où les boucles while(true) dans accept() et recv()
-
-### Gestion d'état :
-- Chaque client a son propre buffer
-- Les requêtes peuvent arriver par morceaux
-- isHttpRequestComplete() vérifie si on a tout reçu
-
-### Validation robuste :
-- Ports entre 1-65535
-- Chemins qui commencent par '/'
-- Headers HTTP valides
-- Gestion des clients malveillants
-
-### Matching intelligent :
-- Pour /images/cat.jpg :
-  * Location "/" → match mais pas précis
-  * Location "/images/" → match et plus précis
-  * Utilise "/images/"
-
-### Performance :
-- Un seul thread gère des milliers de clients
-- Aucune allocation dynamique dans la boucle principale
-- Buffers réutilisés
-
----
-
-## 8. OÙ TU PEUX CONTRIBUER
-
-### Recommandations pour débuter :
-
-**1. GET method (plus facile) :**
-- Lire un fichier sur le disque
-- Déterminer le Content-Type
-- Construire la réponse HTTP
-- Gérer les erreurs (404, 403)
-
-**2. Génération de réponses :**
-- Classe Response avec méthodes utilitaires
-- Headers standards (Date, Server, Content-Length)
-- Codes d'erreur avec pages personnalisées
-
-**3. Tests et debugging :**
-- Créer des fichiers de config simples
-- Tester avec curl et navigateurs
-- Vérifier les logs d'erreur
-
-### Fichiers à regarder en priorité :
-- `methods/get.cpp` (vide, à implémenter)
-- `response.cpp` (vide, à implémenter)  
-- `client.cpp` (parsing fait, génération réponse à ajouter)
-
-### Outils de test utiles :
-```bash
-# Tester une requête simple
-curl -v http://localhost:8080/
-
-# Voir les headers
-curl -I http://localhost:8080/index.html
-
-# Test POST
-curl -X POST -d "data=test" http://localhost:8080/upload
-
-# Stress test
-ab -n 1000 -c 10 http://localhost:8080/
-```
-
----
-
-## 9. RESSOURCES ET RÉFÉRENCES
-
-### Standards HTTP :
+## 8. RESOURCES AND TESTING TOOLS
+### HTTP Standards:
 - RFC 7230-7235 (HTTP/1.1)
 - MDN Web Docs (HTTP headers, status codes)
 
-### Documentation système :
-- man epoll (Linux)
-- man socket (sockets)
-- man fcntl (non-blocking)
+### System Documentation (Linux):
+- ```man epoll```
+- ```man socket```
+- ```man fcntl```
 
-### Serveurs de référence :
-- Configuration nginx
-- Documentation Apache
+### Useful Testing Commands:
+```Bash
+# Test a simple GET request
+curl -v http://localhost:8080/
 
-### Debugging :
-- gdb pour le débogage
-- valgrind pour les fuites mémoire
-- strace pour les appels système
+# View response headers only
+curl -I http://localhost:8080/index.html
 
----
+# Test a POST request with payload
+curl -X POST -d "data=test" http://localhost:8080/upload
 
-## CONCLUSION
-
-Tu maîtrises maintenant :
-- Les concepts fondamentaux des serveurs web
-- L'architecture du projet webserv
-- Le protocole HTTP
-- Les concepts réseau (sockets, epoll)
-- L'organisation du code existant
-
-Tu es prêt à contribuer sur l'implémentation des méthodes HTTP et la génération des réponses !
-
-Le plus dur (configuration + réseau + parsing) est fait.
-Il reste la partie "métier" (servir des fichiers, gérer les uploads).
-
-Bon courage ! 💪
-
-
-Est-ce que je devrai augmenter mon temp_buffer de 1Kb a 16 Kb comme Nginx ? ca lira plus vite ?
-
-si je ne met pas de client_max_body_size, y a t il une valeur par defaut ?
-
-j ai rajoute size_t expected_content_length; dans client.hpp. ou mettre a jour la valeur ?
-
-je vais t envoyer fichier par fichier si tu es d accord pour m aider a repasser dans tous ce qu on a fait, tout cleaner et bien structurer. pourrais tu aussi me dire quels messages DEBUG devrai je laisser et lesquels je peux supprimer. 
-
-je vais enlever les commentaires et mettre des commentaires en anglais au dessus des fonctions qui resument la fonction. je voudrais aussi un plan etape par etape pour comprendre le fonctionnement de chaque fichiers GET POST DELETE CGI
+# Benchmark / Stress test
+ab -n 1000 -c 10 http://localhost:8080/
+```
